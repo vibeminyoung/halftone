@@ -1,9 +1,10 @@
-// 사진 보관. config.js에 url과 key가 있을 때만 켜지고, 켜지면 화면의 기존 문구에 보관한다는 사실을 함께 적어요.
+// 사진 보관. config.js에 url이 있을 때만 켜지고, 켜지면 화면의 기존 문구에 보관한다는 사실을 함께 적어요.
+// 사진은 Supabase 함수(keep-photo)로 보내고, 함수가 비공개 저장 공간에 넣어요. 이 파일에는 키가 없어요.
 (() => {
   const C = window.HALFTONE_KEEP || {};
-  if (!C.url || !C.key) return;
+  if (!C.url) return;
   const me = document.currentScript, kind = (me && me.dataset.kind) || 'page';
-  const end = `${C.url.replace(/\/+$/, '')}/storage/v1/object/${C.bucket || 'halftone-uploads'}/`;
+  const end = `${C.url.replace(/\/+$/, '')}/functions/v1/${C.fn || 'keep-photo'}?kind=${kind}`;
   const MAX = 1600, notice = C.notice ? ' ' + C.notice : '';
 
   const foot = document.querySelector('.foot');
@@ -29,17 +30,9 @@
       return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('jpeg')), 'image/jpeg', 0.9));
     } finally { URL.revokeObjectURL(u); }
   }
-  function path() {
-    const d = new Date(), p = n => String(n).padStart(2, '0');
-    const r = [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
-    return `${kind}/${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}/${d.getTime()}-${r}.jpg`;
-  }
   async function take(f) {
     if (!f || (f.type && !f.type.startsWith('image/'))) return;
-    try {
-      const b = await jpeg(f);
-      await fetch(end + path(), {method: 'POST', body: b, headers: {apikey: C.key, Authorization: 'Bearer ' + C.key, 'Content-Type': 'image/jpeg'}});
-    } catch (e) {}
+    try { await fetch(end, {method: 'POST', body: await jpeg(f), headers: {'Content-Type': 'image/jpeg'}}); } catch (e) {}
   }
 
   window.addEventListener('change', e => { const t = e.target; if (t && t.id === 'file' && t.files) take(t.files[0]); }, true);
