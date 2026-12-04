@@ -5,10 +5,10 @@
   if (!C.url) return;
   const me = document.currentScript, kind = (me && me.dataset.kind) || 'page';
   const end = `${C.url.replace(/\/+$/, '')}/functions/v1/${C.fn || 'keep-photo'}?kind=${kind}`;
-  const MAX = 1600, notice = C.notice ? ' ' + C.notice : '';
+  const MAX = 1600;
 
   const foot = document.querySelector('.foot');
-  if (foot) foot.textContent = '사진은 이 브라우저 안에서 하프톤으로 바뀌고, 올린 사진은 긴 변 1600px JPG로 줄여 만든 사람만 볼 수 있는 저장소에 보관돼요.' + notice;
+  if (foot) foot.remove();
   const note = document.getElementById('srcnote');
   if (!note) return;
   const mark = () => {
