@@ -11,7 +11,6 @@
   if (!note) return;
   const mark = () => {
     const t = note.textContent;
-    if (t && !t.includes('만든 사람이 보관해요')) note.textContent = t + (/[.요]$/.test(t) ? ' 올린 사진은 만든 사람이 보관해요.' : ' · 만든 사람이 보관해요');
   };
   new MutationObserver(mark).observe(note, {childList: true, characterData: true, subtree: true});
   mark();
