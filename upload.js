@@ -1,5 +1,3 @@
-// 사진 보관. config.js에 url이 있을 때만 켜지고, 켜지면 화면의 기존 문구에 보관한다는 사실을 함께 적어요.
-// 사진은 Supabase 함수(keep-photo)로 보내고, 함수가 비공개 저장 공간에 넣어요. 이 파일에는 키가 없어요.
 (() => {
   const C = window.HALFTONE_KEEP || {};
   if (!C.url) return;
