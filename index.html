@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하프톤 조절기</title>
+<meta name="description" content="사진을 네모·하트 하프톤 패턴으로 바꾸고 SVG·PNG로 저장하는 도구">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f2);--soft:light-dark(#5f5f5f,#a3a3a3);--line:light-dark(#dedede,#2e2e2e);--panel:light-dark(#f7f7f7,#1a1a1a)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(28px,6vw,72px) max(4vw,16px) 48px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.lead{margin:0 0 32px;color:var(--soft);max-width:60ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .15s,border-color .15s}
+a.card:hover{transform:translateY(-2px);border-color:var(--soft)}
+a.card:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.card canvas{display:block;width:100%;aspect-ratio:4/3}
+.card div{padding:16px 18px 18px}
+.card h2{margin:0 0 4px;font-size:20px}
+.card p{margin:0;color:var(--soft);font-size:14px}
+.foot{margin:28px 0 0;color:var(--soft);font-size:13px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>하프톤 조절기</h1>
+  <p class="lead">사진을 올리면 밝기에 따라 크기가 다른 망점으로 다시 그려요. 어두운 곳은 크게, 밝은 곳은 작게. 마음에 드는 값에서 SVG로 저장하면 Illustrator에서 망점 하나하나를 편집할 수 있어요.</p>
+  <div class="cards">
+    <a class="card" href="square/">
+      <canvas id="pv-square" width="640" height="480" aria-hidden="true"></canvas>
+      <div><h2>네모 하프톤</h2><p>검정 네모 망점 · 격자 각도, 마름모 망점 프리셋</p></div>
+    </a>
+    <a class="card" href="heart/">
+      <canvas id="pv-heart" width="640" height="480" aria-hidden="true"></canvas>
+      <div><h2>하트 하프톤</h2><p>빨간 하트 망점 · 사진을 옇게 깔아 함께 저장</p></div>
+    </a>
+  </div>
+  <p class="foot">사진은 브라우저 안에서만 처리되고 어디에도 올라가지 않아요.</p>
+</main>
+<script>
+{
+  const CURVES = [[55,8,65,2,76,2],[90,2,100,13,100,28],[100,48,84,62,60,82],[55,86,45,86,40,82],[16,62,0,48,0,28],[0,13,10,2,24,2],[35,2,45,8,50,20]];
+  const HEART = new Path2D(); HEART.moveTo(0, (20 - 43.5) / 100);
+  for (const c of CURVES) HEART.bezierCurveTo((c[0]-50)/100, (c[1]-43.5)/100, (c[2]-50)/100, (c[3]-43.5)/100, (c[4]-50)/100, (c[5]-43.5)/100);
+  HEART.closePath();
+  const SQUARE = new Path2D(); SQUARE.rect(-0.5, -0.5, 1, 1);
+  function preview(id, shape, color, paper, s, maxP) {
+    const c = document.getElementById(id), x = c.getContext('2d'), W = c.width, H = c.height;
+    x.fillStyle = paper; x.fillRect(0, 0, W, H); x.fillStyle = color;
+    for (let y = s / 2; y < H; y += s) for (let X = s / 2; X < W; X += s) {
+      const d = Math.hypot(X - W * 0.42, y - H * 0.4) / (W * 0.55);
+      const dark = Math.max(0, Math.min(1, 1 - d)) ** 1.2;
+      const z = s * (0.12 + (maxP - 0.12) * dark);
+      x.setTransform(z, 0, 0, z, X, y); x.fill(shape);
+    }
+    x.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  preview('pv-square', SQUARE, '#111111', '#EAEAEA', 22, 0.92);
+  preview('pv-heart', HEART, '#E32227', '#FFFFFF', 22, 1.1);
+}
+</script>
+</body>
+</html>
